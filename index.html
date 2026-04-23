@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MiGo pro毛當家 全品項採購目錄</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Varela+Round&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Varela Round', 'Noto Sans TC', 'sans-serif'],
+                    },
+                    colors: {
+                        // 切換為優雅酒紅色系
+                        'brand-wine': {
+                            50: '#fdf2f3',
+                            100: '#fbe4e7',
+                            200: '#f7ccd3',
+                            300: '#f0a0ac',
+                            400: '#e56f81',
+                            500: '#8b1c3f', // 主色：酒紅
+                            600: '#721432',
+                            700: '#5c0d27',
+                        },
+                        'brand-gray': {
+                            50: '#faf9f9',
+                            100: '#f4f2f2',
+                            200: '#e8e4e4',
+                            700: '#4a3f41',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #faf9f9; overflow-x: hidden; }
+        .product-card { transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .product-card:hover { transform: translateY(-8px); box-shadow: 0 20px 30px -10px rgba(139, 28, 63, 0.15); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* 萌寵玩耍動畫 */
+        @keyframes play-drift {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(10vw, 5vh) rotate(10deg); }
+            50% { transform: translate(20vw, -5vh) rotate(-10deg); }
+            75% { transform: translate(10vw, 10vh) rotate(5deg); }
+            100% { transform: translate(0, 0) rotate(0deg); }
+        }
+        .pet-deco {
+            position: fixed;
+            font-size: 2rem;
+            z-index: -1;
+            opacity: 0.3;
+            pointer-events: none;
+            filter: grayscale(0.2);
+        }
+        .pet-1 { top: 15%; left: 5%; animation: play-drift 20s infinite ease-in-out; }
+        .pet-2 { bottom: 10%; right: 8%; animation: play-drift 25s infinite ease-in-out reverse; }
+        .pet-3 { top: 60%; left: 2%; animation: play-drift 18s infinite linear; }
+    </style>
+</head>
+<body class="text-brand-gray-700">
+
+    <!-- 背景裝飾小動物 -->
+    <div class="pet-deco pet-1">🐕</div>
+    <div class="pet-deco pet-2">🐈</div>
+    <div class="pet-deco pet-3">🦴</div>
+
+    <!-- Header -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-brand-wine-100 sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-brand-wine-500 rounded-full flex items-center justify-center text-white shadow-md">
+                    <i class="fas fa-paw"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight text-brand-gray-700">MiGo pro毛當家 全品項採購目錄</h1>
+                    <p class="text-[10px] text-brand-wine-400 font-medium uppercase tracking-widest italic">Professional Pet Care Solutions</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-2 w-full md:w-auto">
+                <div class="relative flex-1">
+                    <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-brand-wine-300 text-sm"></i>
+                    <input type="text" id="searchInput" oninput="render()" placeholder="搜尋產品關鍵字..." 
+                           class="w-full md:w-64 pl-9 pr-4 py-2 bg-brand-wine-50/50 border border-brand-wine-100 rounded-full text-sm focus:ring-2 focus:ring-brand-wine-200 outline-none transition-all">
+                </div>
+                <button onclick="toggleCart(true)" class="relative p-2 text-brand-gray-700 hover:text-brand-wine-500 transition">
+                    <i class="fas fa-shopping-basket text-xl"></i>
+                    <span id="cartCount" class="absolute -top-1 -right-1 bg-brand-wine-500 text-white text-[10px] w-5 h-5 flex items-center justify-center rounded-full border-2 border-white shadow-sm">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-10 relative">
+        <!-- 分類篩選 -->
+        <div class="flex gap-2 mb-12 overflow-x-auto pb-4 no-scrollbar" id="filters"></div>
+
+        <!-- 產品列表 -->
+        <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-10"></div>
+    </main>
+
+    <!-- 詢價彈窗 -->
+    <div id="cartModal" class="fixed inset-0 bg-brand-gray-700/50 backdrop-blur-sm hidden items-center justify-center z-[100] px-4">
+        <div class="bg-white rounded-[2.5rem] p-8 max-w-md w-full shadow-2xl border border-brand-wine-50">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold flex items-center gap-2 text-brand-gray-700">
+                    <i class="fas fa-file-invoice-dollar text-brand-wine-500"></i> 詢價清單
+                </h3>
+                <button onclick="toggleCart(false)" class="text-brand-gray-200 hover:text-brand-gray-700 transition"><i class="fas fa-times-circle text-2xl"></i></button>
+            </div>
+            
+            <div id="cartItems" class="space-y-4 mb-8 max-h-[40vh] overflow-y-auto pr-2 custom-scrollbar"></div>
+
+            <div class="bg-brand-wine-50 rounded-3xl p-6 mb-6">
+                <div class="flex justify-between items-center font-bold text-lg text-brand-gray-700">
+                    <span>總額預估</span>
+                    <span id="cartTotal" class="text-brand-wine-600">$0</span>
+                </div>
+                <p class="text-[10px] text-brand-wine-400 mt-2 text-center">* 此價格為零售價參考，大量採購另有優惠 *</p>
+            </div>
+
+            <button onclick="submitInquiry()" class="w-full py-4 rounded-2xl bg-brand-wine-500 text-white font-bold hover:bg-brand-wine-600 shadow-lg shadow-brand-wine-100 transition-all active:scale-95 flex items-center justify-center gap-2">
+                <i class="fab fa-line text-xl"></i> 送出採購詢問
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // 圖片處理：Drive 連結轉換並使用 object-contain 避免裁切
+        function formatImgUrl(url) {
+            if (!url || !url.includes('drive.google.com')) return url;
+            const match = url.match(/\/d\/([^/]+)/);
+            return match ? `https://drive.google.com/thumbnail?id=${match[1]}&sz=w800` : url;
+        }
+
+        const products = [
+            { id: 'J41046B', name: '草本除臭濃縮液1000ml (森林小徑)', category: '空間除臭', link: 'https://www.migoprostore.com/products/%E5%AF%B5%E7%89%A9%E6%8A%97%E8%8F%8C%E9%99%A4%E8%87%AD%E6%BF%83%E7%B8%AE%E6%B6%B2-1000ml-1-2-1', moq: 12, price: 580, marketPrice: 580, img: 'https://drive.google.com/file/d/1OUv-N0mZeIyhKI4AXVLLCNd68Qgbr-O6/view?usp=drive_link' },
+            { id: 'J41047B', name: '草本除臭濃縮液1000ml (美拉薰衣草)', category: '空間除臭', link: 'https://www.migoprostore.com/products/%E5%AF%B5%E7%89%A9%E6%8A%97%E8%8F%8C%E9%99%A4%E8%87%AD%E6%BF%83%E7%B8%AE%E6%B6%B2-1000ml-1-2-1', moq: 12, price: 580, marketPrice: 580, img: 'https://drive.google.com/file/d/1noPl-uROIiQWOIW9zUWZi87FhOR7TzT2/view?usp=drive_link' },
+            { id: 'J41058A', name: '草本除臭濃縮液1000ml (蔚藍海洋)', category: '空間除臭', link: 'https://www.migoprostore.com/products/%E5%AF%B5%E7%89%A9%E6%8A%97%E8%8F%8C%E9%99%A4%E8%87%AD%E6%BF%83%E7%B8%AE%E6%B6%B2-1000ml-1-2-1', moq: 12, price: 580, marketPrice: 580, img: 'https://drive.google.com/file/d/1O6UJ46FdFhenTr9w50QE-ZeHfDOPwo8H/view?usp=drive_link' },
+            { id: 'J41057A', name: '草本除臭濃縮液1000ml (蓮花百合)', category: '空間除臭', link: 'https://www.migoprostore.com/products/%E5%AF%B5%E7%89%A9%E6%8A%97%E8%8F%8C%E9%99%A4%E8%87%AD%E6%BF%83%E7%B8%AE%E6%B6%B2-1000ml-1-2-1', moq: 12, price: 580, marketPrice: 580, img: 'https://drive.google.com/file/d/1hbipARHSnk8GUSvzZ79AJloQMyc8qliS/view?usp=drive_link' },
+            { id: 'J41045B', name: '草本除臭濃縮液1000ml (雨後早晨)', category: '空間除臭', link: 'https://www.migoprostore.com/products/%E5%AF%B5%E7%89%A9%E6%8A%97%E8%8F%8C%E9%99%A4%E8%87%AD%E6%BF%83%E7%B8%AE%E6%B6%B2-1000ml-1-2-1', moq: 12, price: 580, marketPrice: 580, img: 'https://drive.google.com/file/d/1wHkdkJZfzAyLcRCgh2iBjwlDiDp6lVvE/view?usp=drive_link' },
+            { id: 'J41059A', name: '草本除臭濃縮液1000ml (植萃原味)', category: '空間除臭', link: 'https://www.migoprostore.com/products/%E5%AF%B5%E7%89%A9%E6%8A%97%E8%8F%8C%E9%99%A4%E8%87%AD%E6%BF%83%E7%B8%AE%E6%B6%B2-1000ml-1-2-1', moq: 12, price: 580, marketPrice: 580, img: 'https://drive.google.com/file/d/1IUbhs5TOYsy4YZEADdUOL-kH9EYYklEe/view?usp=drive_link' },
+            { id: 'J41072A', name: '草本除臭濃縮液300ml (森林小徑)', category: '空間除臭', link: 'https://www.migoprostore.com/products/%E5%AF%B5%E7%89%A9%E6%8A%97%E8%8F%8C%E9%99%A4%E8%87%AD%E6%BF%83%E7%B8%AE%E6%B6%B2-1000ml-1-2', moq: 20, price: 399, marketPrice: 399, img: 'https://drive.google.com/file/d/1XlyEAzWGCCWhL8d1IW8qcUQuz12dxaP9/view?usp=drive_link' },
+            { id: 'J41073A', name: '草本除臭濃縮液300ml (美拉薰衣草)', category: '空間除臭', link: 'https://www.migoprostore.com/products/%E5%AF%B5%E7%89%A9%E6%8A%97%E8%8F%8C%E9%99%A4%E8%87%AD%E6%BF%83%E7%B8%AE%E6%B6%B2-1000ml-1-2', moq: 20, price: 399, marketPrice: 399, img: 'https://drive.google.com/file/d/1XGa37uxxMtYy7kq2BjDTJO15H4zMlGm8/view?usp=drive_link' },
+            { id: 'J41074A', name: '草本除臭濃縮液300ml (蔚藍海洋)', category: '空間除臭', link: 'https://www.migoprostore.com/products/%E5%AF%B5%E7%89%A9%E6%8A%97%E8%8F%8C%E9%99%A4%E8%87%AD%E6%BF%83%E7%B8%AE%E6%B6%B2-1000ml-1-2', moq: 20, price: 399, marketPrice: 399, img: 'https://drive.google.com/file/d/1f0VX2BdzdgpI2XXxmhRfzaDRLscy6_mu/view?usp=drive_link' },
+            { id: 'J41055A', name: '除臭噴霧隨身瓶100ml (森林小徑)', category: '空間除臭', link: 'https://www.migoprostore.com/products/%E8%8D%89%E6%9C%AC%E9%99%A4%E8%87%AD%E5%99%B4%E9%9C%A7%E9%9A%A8%E8%BA%AB%E7%93%B6-100ml-1-2', moq: 30, price: 199, marketPrice: 199, img: 'https://drive.google.com/file/d/162OGyQB4cP7CIVl8qJEP58PZmuGZBX_g/view?usp=drive_link' },
+            { id: 'J41054A', name: '除臭噴霧隨身瓶100ml (美拉薰衣草)', category: '空間除臭', link: 'https://www.migoprostore.com/products/%E8%8D%89%E6%9C%AC%E9%99%A4%E8%87%AD%E5%99%B4%E9%9C%A7%E9%9A%A8%E8%BA%AB%E7%93%B6-100ml-1-2', moq: 30, price: 199, marketPrice: 199, img: 'https://drive.google.com/file/d/1m-BQ03C6QsHiwPIPeWN1VUUx5US928y6/view?usp=drive_link' },
+            { id: 'J41065A', name: '除臭噴霧隨身瓶100ml (蔚藍海洋)', category: '空間除臭', link: 'https://www.migoprostore.com/products/%E8%8D%89%E6%9C%AC%E9%99%A4%E8%87%AD%E5%99%B4%E9%9C%A7%E9%9A%A8%E8%BA%AB%E7%93%B6-100ml-1-2', moq: 30, price: 199, marketPrice: 199, img: 'https://drive.google.com/file/d/1KcOhzlK2SeLQVGNczpzaBfRciTjFuFCx/view?usp=drive_link' },
+            { id: 'J41064A', name: '除臭噴霧隨身瓶100ml (蓮花百合)', category: '空間除臭', link: 'https://www.migoprostore.com/products/%E8%8D%89%E6%9C%AC%E9%99%A4%E8%87%AD%E5%99%B4%E9%9C%A7%E9%9A%A8%E8%BA%AB%E7%93%B6-100ml-1-2', moq: 30, price: 199, marketPrice: 199, img: 'https://drive.google.com/file/d/1qTxkuUFJF7hlw6Zobpph2zWWAdtBFqrI/view?usp=drive_link' },
+            { id: 'J41053A', name: '除臭噴霧隨身瓶100ml (雨後早晨)', category: '空間除臭', link: 'https://www.migoprostore.com/products/%E8%8D%89%E6%9C%AC%E9%99%A4%E8%87%AD%E5%99%B4%E9%9C%A7%E9%9A%A8%E8%BA%AB%E7%93%B6-100ml-1-2', moq: 30, price: 199, marketPrice: 199, img: 'https://drive.google.com/file/d/1tuAwnm1-Q5zGy_QDN9_b6Tk4oaHcKsKr/view?usp=drive_link' },
+            { id: 'J41024B', name: '寵物除臭布類洗潔精1000ml', category: '居家清潔', link: 'https://www.migoprostore.com/products/%E5%AF%B5%E7%89%A9%E9%99%A4%E8%87%AD%E5%B8%83%E9%A1%9E%E6%B4%97%E6%BD%94%E7%B2%BE-1000ml-1', moq: 12, price: 590, marketPrice: 590, img: 'https://drive.google.com/file/d/1SoLIP9kJjPDehVfT3pLC3OwrnBjJck0_/view?usp=drive_link' },
+            { id: 'J41060A', name: '寵物洗碗慕斯480ml', category: '居家清潔', link: 'https://www.migoprostore.com/products/%E5%AF%B5%E7%89%A9%E6%B4%97%E7%A2%97%E6%85%95%E6%96%AF-480ml-1', moq: 12, price: 490, marketPrice: 490, img: 'https://drive.google.com/file/d/1NpJ0Rz6Dz0Bn_hBgB_XXuM9gfANTnYfs/view?usp=drive_link' },
+            { id: 'J41022B', name: '寵物除臭地板清潔液1000ml', category: '居家清潔', link: 'https://www.migoprostore.com/products/%E5%AF%B5%E7%89%A9%E9%99%A4%E8%87%AD%E5%9C%B0%E6%9D%BF%E6%B8%85%E6%BD%94%E6%B6%B2-1000ml-2', moq: 12, price: 590, marketPrice: 590, img: 'https://drive.google.com/file/d/1NZosSQtv4ZuGvgyF2Bo9RVoPGAEDeMTM/view?usp=drive_link' },
+            { id: 'J41069A', name: '寵物低敏保濕洗毛慕斯480ml', category: '護理保養', link: 'https://www.migoprostore.com/products/%E5%AF%B5%E7%89%A9%E6%B4%97%E6%AF%9B%E6%85%95%E6%96%AF-480ml-3-1', moq: 12, price: 490, marketPrice: 490, img: 'https://drive.google.com/file/d/1NmZ4nOekjGD5pmz7NdzwueGhagtWoBwR/view?usp=drive_link' },
+            { id: 'J41019B', name: '寵物抗菌抑黴洗毛慕斯480ml', category: '護理保養', link: 'https://www.migoprostore.com/products/%E5%AF%B5%E7%89%A9%E6%B4%97%E6%AF%9B%E6%85%95%E6%96%AF-480ml-3-1', moq: 12, price: 490, marketPrice: 490, img: 'https://drive.google.com/file/d/1l_mk6lChsDK7lHELpSycFexuZkTfeGtk/view?usp=drive_link' },
+            { id: 'J41068A', name: '寵物順毛蓬鬆洗毛慕斯480ml', category: '護理保養', link: 'https://www.migoprostore.com/products/%E5%AF%B5%E7%89%A9%E6%B4%97%E6%AF%9B%E6%85%95%E6%96%AF-480ml-3-1', moq: 12, price: 490, marketPrice: 490, img: 'https://drive.google.com/file/d/1EhHKeVm26P4COdKmxU3onkwtiQlyt_nJ/view?usp=drive_link' },
+            { id: 'J41070A', name: '酵咪咪潔牙噴霧100ml', category: '護理保養', link: 'https://www.migoprostore.com/categories/%E8%AD%B7%E7%90%86%E4%BF%9D%E9%A4%8A', moq: 20, price: 490, marketPrice: 490, img: 'https://drive.google.com/file/d/1fl2e5Fak6rSQzW7UlkYb_jqlz-SKGjky/view?usp=drive_link' },
+            { id: 'J41086A', name: '毛當家肉球清潔泡泡40ml', category: '護理保養', link: 'https://www.migoprostore.com/products/%E8%82%89%E7%90%83%E6%B8%85%E6%BD%94%E6%B3%A1%E6%B3%A1-40ml-1', moq: 30, price: 199, marketPrice: 199, img: 'https://drive.google.com/file/d/1O8_5iIpZok-LIUlvOUhV9_VDdbevECp9/view?usp=drive_link' },
+            { id: 'I41103A', name: '毛當家寵物乾洗噴霧100ml', category: '護理保養', link: 'https://www.migoprostore.com/products/%E8%8D%89%E6%9C%AC%E9%99%A4%E8%87%AD%E4%B9%BE%E6%B4%97%E5%99%B4%E9%9C%A7-100ml-1', moq: 24, price: 269, marketPrice: 269, img: 'https://drive.google.com/file/d/1eJbL5UDzNi0b3zwSMcoPBKrpvGMiBhn2/view?usp=drive_link' },
+            { id: 'S400A-1', name: '草本除臭噴霧400ml (森林小徑)', category: '空間除臭', link: '#', moq: 20, price: 450, marketPrice: 450, img: 'https://drive.google.com/file/d/1DAQOzK70t4RqV6zgk1nK7cqGJLmgWQWw/view?usp=drive_link' },
+            { id: 'S400A-2', name: '草本除臭噴霧400ml (美拉薰衣草)', category: '空間除臭', link: '#', moq: 20, price: 450, marketPrice: 450, img: 'https://drive.google.com/file/d/10TybMrPB-vecfBnkR5NI9PdUZtr7KII2/view?usp=drive_link' },
+            { id: 'S400A-3', name: '草本除臭噴霧400ml (蔚藍海洋)', category: '空間除臭', link: '#', moq: 20, price: 450, marketPrice: 450, img: 'https://drive.google.com/file/d/14_Ik1zog4-XeRPKNFRYqgnu4d4Au5vs8/view?usp=drive_link' },
+            { id: 'J53001B', name: '超音波七彩水氧機', category: '空間除臭', link: 'https://www.migoprostore.com/products/%E8%B6%85%E9%9F%B3%E6%B3%A2%E4%B8%83%E5%BD%A9%E6%B0%B4%E6%B0%A7%E6%A9%9F', moq: 5, price: 1280, marketPrice: 1280, img: 'https://drive.google.com/file/d/1oDLvaZYsJRb4Sia5WHcqp8tOyALBSRu1/view?usp=drive_link' }
+        ];
+
+        let cart = [];
+        let activeCategory = '全部';
+
+        function render() {
+            const grid = document.getElementById('productGrid');
+            const searchInput = document.getElementById('searchInput').value.toLowerCase();
+            
+            const categories = ['全部', ...new Set(products.map(p => p.category))];
+            renderFilters(categories);
+
+            const filtered = products.filter(p => {
+                const matchSearch = p.name.toLowerCase().includes(searchInput);
+                const matchCat = activeCategory === '全部' || p.category === activeCategory;
+                return matchSearch && matchCat;
+            });
+
+            grid.innerHTML = filtered.map(p => `
+                <div class="product-card bg-white rounded-[2rem] overflow-hidden border border-brand-wine-50 flex flex-col group h-full shadow-sm hover:shadow-xl">
+                    <!-- 圖片容器調整：使用 contain 避免裁切，並增加 padding -->
+                    <div class="relative h-60 bg-white p-4 flex items-center justify-center overflow-hidden">
+                        <img src="${formatImgUrl(p.img)}" alt="${p.name}" class="max-w-full max-h-full object-contain group-hover:scale-110 transition-transform duration-700" onerror="this.src='https://placehold.co/400x400/fbe4e7/8b1c3f?text=暫無圖片'">
+                    </div>
+                    
+                    <div class="p-6 flex-1 flex flex-col bg-white">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="px-2 py-0.5 bg-brand-wine-50 text-brand-wine-500 text-[10px] font-bold rounded-md tracking-wider">${p.category}</span>
+                            <a href="${p.link}" target="_blank" class="text-brand-wine-400 text-[10px] hover:text-brand-wine-600 transition flex items-center gap-1">連結介紹 <i class="fas fa-external-link-alt"></i></a>
+                        </div>
+                        
+                        <h3 class="font-bold text-brand-gray-700 text-base mb-4 leading-snug line-clamp-2 h-12">${p.name}</h3>
+                        
+                        <div class="pt-4 border-t border-brand-wine-50 mt-auto">
+                            <div class="flex justify-between items-end mb-4">
+                                <div>
+                                    <p class="text-[10px] text-brand-wine-300 font-bold mb-1">最低採購 (MOQ): ${p.moq}</p>
+                                    <div class="flex items-baseline gap-2">
+                                        <span class="text-2xl font-bold text-brand-wine-500">$${p.price}</span>
+                                        <span class="text-xs text-brand-gray-200 line-through">$${p.marketPrice}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <button onclick="addToCart('${p.id}')" class="w-full py-3 bg-brand-wine-50 text-brand-wine-500 rounded-2xl text-xs font-bold hover:bg-brand-wine-500 hover:text-white transition-all active:scale-95 shadow-sm">
+                                <i class="fas fa-plus-circle mr-2"></i> 加入清單
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderFilters(categories) {
+            const container = document.getElementById('filters');
+            container.innerHTML = categories.map(cat => `
+                <button onclick="setCategory('${cat}')" 
+                    class="px-8 py-2.5 rounded-full text-xs font-bold whitespace-nowrap transition-all
+                    ${activeCategory === cat 
+                        ? 'bg-brand-wine-500 text-white shadow-lg shadow-brand-wine-100 scale-105' 
+                        : 'bg-white text-brand-gray-700 border border-brand-wine-100 hover:border-brand-wine-300 hover:text-brand-wine-600'}">
+                    ${cat}
+                </button>
+            `).join('');
+        }
+
+        function setCategory(cat) {
+            activeCategory = cat;
+            render();
+        }
+
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            const inCart = cart.find(i => i.id === id);
+            if(inCart) inCart.qty += product.moq;
+            else cart.push({...product, qty: product.moq});
+            updateCart();
+            
+            const btn = event.target.closest('button');
+            const original = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-check-circle"></i> 已加入詢價單';
+            btn.classList.add('bg-green-500', 'text-white', 'border-transparent');
+            setTimeout(() => {
+                btn.innerHTML = original;
+                btn.classList.remove('bg-green-500', 'text-white', 'border-transparent');
+            }, 800);
+        }
+
+        function updateCart() {
+            document.getElementById('cartCount').innerText = cart.length;
+            const items = document.getElementById('cartItems');
+            const total = document.getElementById('cartTotal');
+            let sum = 0;
+            
+            items.innerHTML = cart.map(item => {
+                sum += item.price * item.qty;
+                return `
+                    <div class="flex justify-between items-center bg-brand-wine-50/30 p-4 rounded-2xl border border-brand-wine-100 group">
+                        <div class="flex-1">
+                            <p class="text-sm font-bold text-brand-gray-700">${item.name}</p>
+                            <p class="text-[10px] text-brand-wine-400 font-bold uppercase mt-1">數量: ${item.qty} / 小計 $${(item.price * item.qty).toLocaleString()}</p>
+                        </div>
+                        <button onclick="remove('${item.id}')" class="text-brand-wine-200 hover:text-red-500 transition p-2"><i class="fas fa-trash-alt"></i></button>
+                    </div>
+                `;
+            }).join('');
+            
+            if(cart.length === 0) items.innerHTML = '<div class="text-center py-10"><p class="text-brand-gray-200 text-sm italic">清單目前空空的喔～</p></div>';
+            total.innerText = `$${sum.toLocaleString()}`;
+        }
+
+        function remove(id) {
+            cart = cart.filter(i => i.id !== id);
+            updateCart();
+        }
+
+        function toggleCart(show) {
+            document.getElementById('cartModal').style.display = show ? 'flex' : 'none';
+        }
+
+        function submitInquiry() {
+            if(cart.length === 0) return;
+            const text = cart.map(i => `・產品：${i.name}%0A　數量：${i.qty}%0A`).join('%0A');
+            const lineUrl = `https://line.me/R/msg/text/?您好！我想詢問 MiGo pro 毛當家 的夥伴採購報價： %0A%0A${text}%0A---%0A詢價總估計：$${document.getElementById('cartTotal').innerText}`;
+            window.open(lineUrl);
+            toggleCart(false);
+        }
+
+        render();
+    </script>
+</body>
+</html>
